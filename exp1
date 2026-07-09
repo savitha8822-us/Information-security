@@ -1,0 +1,108 @@
+
+import java.util.*;
+
+public class Playfair {
+    static char[][] keyMatrix = new char[5][5];
+
+    static void createMatrix(String key) {
+        boolean[] used = new boolean[26];
+        key = key.toUpperCase().replace("J", "I");
+
+        String s = "";
+        for (char c : key.toCharArray()) {
+            if (c != ' ' && !used[c - 'A']) {
+                used[c - 'A'] = true;
+                s += c;
+            }
+        }
+
+        for (char c = 'A'; c <= 'Z'; c++) {
+            if (c == 'J') continue;
+            if (!used[c - 'A']) {
+                used[c - 'A'] = true;
+                s += c;
+            }
+        }
+
+        int k = 0;
+        for (int i = 0; i < 5; i++)
+            for (int j = 0; j < 5; j++)
+                keyMatrix[i][j] = s.charAt(k++);
+    }
+
+    static int[] find(char c) {
+        if (c == 'J') c = 'I';
+        for (int i = 0; i < 5; i++)
+            for (int j = 0; j < 5; j++)
+                if (keyMatrix[i][j] == c)
+                    return new int[]{i, j};
+        return null;
+    }
+
+    static String encrypt(String text) {
+        text = text.toUpperCase().replace("J", "I").replaceAll(" ", "");
+        if (text.length() % 2 != 0) text += "X";
+
+        String result = "";
+        for (int i = 0; i < text.length(); i += 2) {
+            char a = text.charAt(i);
+            char b = text.charAt(i + 1);
+
+            int[] p1 = find(a);
+            int[] p2 = find(b);
+
+            if (p1[0] == p2[0]) {
+                result += keyMatrix[p1[0]][(p1[1] + 1) % 5];
+                result += keyMatrix[p2[0]][(p2[1] + 1) % 5];
+            } else if (p1[1] == p2[1]) {
+                result += keyMatrix[(p1[0] + 1) % 5][p1[1]];
+                result += keyMatrix[(p2[0] + 1) % 5][p2[1]];
+            } else {
+                result += keyMatrix[p1[0]][p2[1]];
+                result += keyMatrix[p2[0]][p1[1]];
+            }
+        }
+        return result;
+    }
+
+    static String decrypt(String text) {
+        String result = "";
+
+        for (int i = 0; i < text.length(); i += 2) {
+            char a = text.charAt(i);
+            char b = text.charAt(i + 1);
+
+            int[] p1 = find(a);
+            int[] p2 = find(b);
+
+            if (p1[0] == p2[0]) {
+                result += keyMatrix[p1[0]][(p1[1] + 4) % 5];
+                result += keyMatrix[p2[0]][(p2[1] + 4) % 5];
+            } else if (p1[1] == p2[1]) {
+                result += keyMatrix[(p1[0] + 4) % 5][p1[1]];
+                result += keyMatrix[(p2[0] + 4) % 5][p2[1]];
+            } else {
+                result += keyMatrix[p1[0]][p2[1]];
+                result += keyMatrix[p2[0]][p1[1]];
+            }
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter Key: ");
+        String key = sc.nextLine();
+
+        System.out.print("Enter Plain Text: ");
+        String text = sc.nextLine();
+
+        createMatrix(key);
+
+        String cipher = encrypt(text);
+        System.out.println("Encrypted Text: " + cipher);
+
+        System.out.println("Decrypted Text: " + decrypt(cipher));
+    }
+}
